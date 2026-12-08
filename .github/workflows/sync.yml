@@ -1,9 +1,9 @@
 # Joymusic 教師管理系統（b2b.joymusic.online）
 # 網站內容＝練功坊正式站 app.joymusic.online 的同一套程式（dojo.js 看到 b2b 網址就只開教師管理）。
-# 每 15 分鐘從正式站抓一次；內容有變才重新發布。也可以在 Actions 手動執行。
+# 每小時從正式站抓一次；內容有變才重新發布。也可以在 Actions 手動執行。
 name: 從練功坊同步並發布
 on:
-  schedule: [{ cron: '*/15 * * * *' }]
+  schedule: [{ cron: '7 * * * *' }]
   workflow_dispatch:
   push: { branches: [main] }
 permissions: { contents: read, pages: write, id-token: write }
