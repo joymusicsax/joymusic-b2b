@@ -1,0 +1,44 @@
+# Joymusic 教師管理系統（b2b.joymusic.online）
+# 網站內容＝練功坊正式站 app.joymusic.online 的同一套程式（dojo.js 看到 b2b 網址就只開教師管理）。
+# 每 15 分鐘從正式站抓一次；內容有變才重新發布。也可以在 Actions 手動執行。
+name: 從練功坊同步並發布
+on:
+  schedule: [{ cron: '*/15 * * * *' }]
+  workflow_dispatch:
+  push: { branches: [main] }
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: false }
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    steps:
+      - name: 下載正式站
+        run: |
+          set -e
+          mkdir site && cd site
+          SRC=https://app.joymusic.online
+          # 首頁和它直接用到的檔案（腳本、樣式、圖片、字型）
+          wget -q -p -nH -e robots=off --no-parent "$SRC/index.html" || true
+          # 程式執行時才載入的檔案
+          for f in assets/teacher.js assets/teacher.css assets/b2b.js; do mkdir -p "$(dirname $f)"; curl -fsSL "$SRC/$f" -o "$f"; done
+          # wget 會把 ?v=版本 放進檔名，改回原本的檔名
+          find . -name '*\?*' | while read -r f; do mv "$f" "${f%%\?*}"; done
+          test -s index.html && test -s assets/dojo.js && test -s assets/b2b.js
+          echo b2b.joymusic.online > CNAME
+          printf 'User-agent: *\nDisallow: /\n' > robots.txt
+          find . -type f ! -name b2b-hash.txt | sort | xargs sha256sum | sha256sum | cut -c1-64 > b2b-hash.txt
+          echo "files: $(find . -type f | wc -l)  hash: $(cat b2b-hash.txt)"
+      - name: 內容有沒有變
+        id: diff
+        run: |
+          NOW=$(cat site/b2b-hash.txt); LIVE=$(curl -fsS https://b2b.joymusic.online/b2b-hash.txt 2>/dev/null || true)
+          if [ "$NOW" = "$LIVE" ] && [ "${{ github.event_name }}" = "schedule" ]; then echo "same=1" >> $GITHUB_OUTPUT; echo '沒有變，不發布'; fi
+      - if: steps.diff.outputs.same != '1'
+        uses: actions/configure-pages@v5
+      - if: steps.diff.outputs.same != '1'
+        uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - if: steps.diff.outputs.same != '1'
+        id: deploy
+        uses: actions/deploy-pages@v4
