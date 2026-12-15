@@ -19,7 +19,9 @@ jobs:
           mkdir site && cd site
           SRC=https://app.joymusic.online
           # 首頁和它直接用到的檔案（腳本、樣式、圖片、字型）
-          wget -q -p -nH -e robots=off --no-parent "$SRC/index.html" || true
+          # 2026-12-16：練功坊新版搬到根網址，教師管理系統用的是舊版外殼（/archive/index.html，內有 <base href="/">），所以改抓它當 b2b 的首頁
+          wget -q -p -nH -e robots=off "$SRC/archive/index.html" || true
+          mv archive/index.html index.html && rmdir archive
           # 程式執行時才載入的檔案
           for f in assets/teacher.js assets/teacher.css assets/b2b.js; do mkdir -p "$(dirname $f)"; curl -fsSL "$SRC/$f" -o "$f"; done
           # wget 會把 ?v=版本 放進檔名，改回原本的檔名
