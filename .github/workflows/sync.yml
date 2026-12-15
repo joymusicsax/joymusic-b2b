@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
     steps:
+      - uses: actions/checkout@v4
       - name: 下載正式站
         run: |
           set -e
