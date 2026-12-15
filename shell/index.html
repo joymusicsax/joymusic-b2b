@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">   <!-- 舊版封存（歡歡 2026-12-16）：不讓搜尋引擎收錄 -->
+<base href="/">   <!-- 舊版搬到 /archive/（歡歡 2026-12-14）：圖檔、音檔、assets 都還在根目錄 -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>薩克救星練功坊</title>
+<meta name="description" content="歡歡老師的薩克斯風練習 App：手機聽你吹的音，即時看見氣息穩不穩、音準準不準，跟著自學卷軸與學員歌庫一步步練。">
+<link rel="canonical" href="https://app.joymusic.online/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Joymusic 歡歡薩克斯風">
+<meta property="og:title" content="薩克救星練功坊｜讓練習樂器變成遊戲">
+<meta property="og:description" content="手機聽你吹的音，即時看見氣息與音準。以 LINE 或 Google 登入，需要薩克斯風。">
+<meta property="og:url" content="https://app.joymusic.online/">
+<meta property="og:image" content="https://app.joymusic.online/img/email_hero.jpg">
+<script>/* 來源追蹤：連結上的 &src=fb 轉成 GA 認得的 utm 參數（要在 GTM 之前執行）；&c= 為活動名稱 */
+(function(){try{var u=new URL(location.href),q=u.searchParams;if(q.get('utm_source'))return;var st=q.get('liff.state'),inner=st?new URLSearchParams((st.indexOf('%')>=0?decodeURIComponent(st):st).split('?')[1]||''):null;
+var g=function(k){return q.get(k)||(inner&&inner.get(k))||'';};var src=g('src').toLowerCase().replace(/[^a-z0-9_-]/g,'');if(!src)return;
+var M={fb:['facebook','social'],ig:['instagram','social'],threads:['threads','social'],line:['line','social'],oa:['line_oa','social'],edm:['newsletter','email'],yt:['youtube','video'],site:['joymusic.online','referral'],share:['share','referral'],qr:['qrcode','offline'],class:['classroom','offline']};var m=M[src]||[src,'referral'];
+q.set('utm_source',m[0]);q.set('utm_medium',m[1]);q.set('utm_campaign',(g('c')||'dojo').slice(0,40));var p=g('p')||g('tab');if(p)q.set('utm_content',p.slice(0,40));history.replaceState(history.state,'',u.pathname+'?'+q.toString()+u.hash);}catch(e){}})();</script>
+<script>window.dataLayer=window.dataLayer||[];(function(w,d,s,l,i){w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-T79MPLF8');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Music&text=%F0%9D%84%9E&display=block" rel="stylesheet">
+<link rel="stylesheet" href="assets/dojo.css?v=m5">
+</head>
+<body>
+
+<!-- 第一頁：登入 -->
+<section id="v-login" class="view">
+  <canvas id="heroCv"></canvas>
+  <div class="poster">
+    <h1>Joymusic<br>練功坊</h1>
+    <div class="tag">雙S秘笈 · 以氣御音</div>
+    <div id="lg-step1">
+      <button class="lbtn line" id="lineLogin"><svg viewBox="0 0 24 24" width="24" height="24" fill="#fff" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s5.8-3.4 7.9-5.9C21.3 14.4 22 12.8 22 11c0-4.4-4.5-8-10-8z"/></svg>以 LINE 帳號登入</button>
+      <div class="lgwait hidden" id="lgWait">正在辨識身分…</div>
+      <button class="gq hidden" id="gAsk" type="button">沒有 LINE 帳號嗎？</button>
+      <div class="gbox hidden" id="gBox"><div id="gBtn"></div><p>用 Google 帳號登入，購課後由老師手動開通。<br>之後請用同一個瀏覽器開啟 app.joymusic.online</p></div>
+    </div>
+    <div id="lg-step2" class="hidden">
+      <div class="who"><div class="ava" id="lgAva">?</div><span id="lgName">LINE 使用者</span></div>
+      <label class="field"><span>江湖名號（選填，預設用你的 LINE 名稱，之後也能改）</span><input id="nick" maxlength="12" autocomplete="off" placeholder="例如：南山小薩"></label>
+      <div class="field"><span>你的兵器</span>
+        <div class="seg" data-k="inst"><button data-v="alto">中音<small>E♭ 薩克斯風</small></button><button data-v="tenor">次中音<small>B♭ 薩克斯風</small></button><button data-v="soprano">高音<small>B♭ 薩克斯風</small></button></div>
+      </div>
+      <button class="lbtn red" id="join">拜入師門</button>
+    </div>
+    <p class="demo" id="demoNote"></p>
+  </div>
+</section>
+
+<!-- 角色選擇（登入後每次開啟都先選道場） -->
+<section id="v-pick" class="view hidden" aria-labelledby="pkH">
+  <div class="pk-top"><div class="pk-k">Joymusic 練功坊</div><h2 id="pkH">選擇你的道場</h2></div>
+  <div class="pk-stage" id="pkStage" aria-roledescription="輪轉選單">
+    <div class="pk-floor" aria-hidden="true"></div>
+    <div class="pk-ring" id="pkRing"></div>
+    <button class="pk-arr l" id="pkL" aria-label="上一位">‹</button><button class="pk-arr r" id="pkR" aria-label="下一位">›</button>
+  </div>
+  <div class="pk-info" aria-live="polite"><div class="pk-tag" id="pkTag"></div><h3 id="pkName"></h3><p id="pkSub"></p><div class="pk-dots" id="pkDots"></div></div>
+  <div class="pk-go"><button class="lbtn red" id="pkGo">進入道場</button></div>
+</section>
+<!-- 吉他道場（籌備中） -->
+<section id="v-guitar" class="view hidden" aria-labelledby="gtH">
+  <img class="gt-img" src="img/pick_guitar.webp" alt="">
+  <div class="gt-in"><div class="pk-k">Joymusic 練功坊</div><h2 id="gtH">吉他道場</h2><p>吉他老師即將進駐，課程與練功遊戲籌備中，敬請期待！</p>
+  <button class="lbtn red" id="gtBack">回到選擇道場</button></div>
+</section>
+
+<!-- 訪客公開課程 -->
+<section id="v-public-learning" class="view hidden">
+  <div class="pad" id="publicLearning"></div>
+</section>
+
+<!-- 主畫面 -->
+<div id="pxBar" class="hidden" role="status"><span>🎷 代練中：<b id="pxName"></b>（成績和積分記到他身上）</span><button id="pxEnd">結束代練</button></div>
+<div id="pvBar" class="hidden"><span>👁 預覽中：新會員視角（不會寫入後台）</span><button id="pvEnd">結束預覽</button></div>
+<section id="v-main" class="view hidden">
+  <div class="top">
+    <div class="ava" id="tAva">?</div>
+    <div class="nm"><div class="nmr"><b id="tNick">—</b><div class="tinst" id="tInst" role="group" aria-label="我的兵器"><button type="button" data-inst="alto">Alto</button><button type="button" data-inst="tenor">Tenor</button><button type="button" data-inst="soprano">Soprano</button></div></div><span id="tRank">入門弟子</span><div id="tBadges" class="bdgs"></div></div>
+    <div class="pts"><b id="tPts">0</b><span>積分</span><button class="rulesbtn" id="rulesBtn" type="button">積分規則</button></div>
+  </div>
+
+  <div id="tab-home" class="pad">
+    <div id="home"></div>
+  </div>
+
+  <div id="tab-dojo" class="pad hidden">
+    <img class="tcover" src="img/teacher_cover.webp" alt="薩克救星｜歡歡老師 師資介紹" width="1280" height="569">
+    <div id="newsBox"></div>
+    <h2 class="sec">雙S秘笈</h2>
+    <p class="secsub">依序修練，每部秘笈十式，前一式過關才能習得下一式。</p>
+    <div id="books"></div>
+    <div id="xmasBox"></div>
+    <h2 class="sec" id="selfSec" style="margin-top:22px;scroll-margin-top:12px">自學卷軸</h2>
+    <p class="secsub">搭配薩克救星課程的教學影片與專屬修練。</p>
+    <div id="courses"></div>
+    <section id="learningGroups" class="hidden" aria-live="polite"></section>
+    <h2 class="sec" style="margin-top:22px">上課與預約</h2>
+    <p class="secsub">參加團班或個別課的同學，從這裡看課程進度、預約上課。</p>
+    <div class="hquick" id="classEntry"><button data-ce="group"><b>團班課程</b><span>本季進度、課程影片</span></button><button data-ce="private"><b>個別課・預約</b><span>上課紀錄、預約老師空檔</span></button></div>
+    <div class="card promo hidden" id="labCard"><h4>動態譜練習（測試中）</h4><p class="msg">管理員限定：上面看譜、下面看音高線，邊吹邊知道自己準不準。</p><button class="lbtn red" id="labGo">開啟測試頁</button> <button class="lbtn" id="labGm" style="margin-top:8px;background:#fff;color:#b42318;border:2px solid #b42318" onclick="location.href='lab/game-maker.html'">遊戲產生器</button></div>
+    <div class="card promo" id="memCta"><h4>想解鎖完整自學卷軸？</h4><p class="msg">跟著歡歡老師一課一課學，購買後老師核對就馬上開通。</p><button class="lbtn red" id="memBuyBtn">購買課程</button></div>
+  </div>
+
+  <div id="tab-board" class="pad hidden">
+    <h2 class="sec">武林排行<span class="online hidden" id="boardOnline" role="status"></span></h2>
+    <p class="secsub">排行榜的積分每週更新，剛入門也能拿第一</p>
+    <div id="board"></div>
+  </div>
+
+  <div id="tab-songs" class="pad hidden">
+    <h2 class="sec" id="libTitle">藏經閣</h2>
+    <div id="songs"></div>
+  </div>
+
+  <div id="tab-scroll" class="pad hidden">
+    <h2 class="sec">我的卷軸</h2>
+    <div id="scroll"></div>
+  </div>
+  <div id="tab-admin" class="pad hidden">
+    <h2 class="sec">管理後台</h2>
+    <button class="ghost tcopen" data-tcopen>打開 Joymusic 教師管理系統 ›</button>
+    <div id="admin"></div>
+  </div>
+
+  <nav class="tabs">
+    <button data-tab="home" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>首頁</button>
+    <button data-tab="dojo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6M5 10v10h14V10M9 20v-6h6v6"/></svg>練功坊</button>
+    <button data-tab="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4"/></svg>武林排行</button>
+    <button data-tab="songs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>藏經閣</button>
+    <button data-tab="scroll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4h11a2 2 0 012 2v12M6 4a2 2 0 00-2 2v1h4M6 4a2 2 0 012 2v12a2 2 0 002 2h9a2 2 0 002-2v-1H10"/></svg>我的卷軸</button>
+    <button data-tab="admin" class="hidden" id="navAdmin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>管理</button>
+  </nav>
+</section>
+
+<!-- 招式列表 -->
+<section id="v-book" class="view hidden">
+  <div class="bar"><button id="bookBack" aria-label="返回">‹</button><b id="bookTitle">氣沉丹田</b></div>
+  <div class="pad"><p class="secsub" id="bookDesc"></p><div class="tipbox hidden" id="bookTip"></div><div id="levels"></div></div>
+</section>
+
+<!-- 學員卷軸：單元列表 -->
+<section id="v-course" class="view hidden">
+  <div class="bar"><button id="cBack" aria-label="返回">‹</button><b id="cTitle"></b></div>
+  <div class="pad">
+    <p class="secsub" id="cDesc"></p>
+    <div class="card promo hidden" id="cLock"><h4>學員限定</h4><p class="msg" id="cLockTxt"></p><button class="lbtn red" id="cBuy">購買這個卷軸</button></div>
+    <div id="units"></div>
+  </div>
+</section>
+
+<!-- 歌曲：影片＋樂譜 -->
+<section id="v-song" class="view hidden">
+  <div class="bar"><button id="sgBack" aria-label="返回">‹</button><b>學員歌庫</b></div>
+  <div id="sgPlayer"></div>
+  <div id="sgPv" class="sgpv"></div>
+  <div class="pad">
+    <div class="k" id="sgMeta"></div>
+    <h3 class="uname serif" id="sgTitle"></h3>
+    <h4 class="sgh sgvh">技巧教學影片</h4>
+    <div id="sgVids"></div>
+    <h4 class="sgh">樂譜與伴奏</h4>
+    <div class="sdet" id="sgBtns"></div>
+  </div>
+</section>
+
+<!-- 單元：影片＋修練 -->
+<section id="v-unit" class="view hidden">
+  <div class="bar"><button id="uBack" aria-label="返回">‹</button><b id="uTitle"></b></div>
+  <div class="vwrap" id="vbox">
+    <div class="vframe"><div id="ytHost"></div><div class="vshield" id="vShield" data-state="load"><span class="vbig">▶</span><span class="vcap" id="vCap"></span></div></div>
+    <div class="vbar"><button id="vPP" aria-label="播放或暫停">▶</button><div class="vprog" id="vProg"><i id="vFill"></i></div><span id="vTime">0:00</span><button id="vRate" aria-label="播放速度">1x</button><button id="vFull" aria-label="放大">⤢</button></div>
+  </div>
+  <div class="pad">
+    <h3 class="uname serif" id="uName"></h3>
+    <p class="secsub" id="uDesc"></p>
+    <div id="uCover"></div>
+    <div class="specs" id="uSpecs"></div>
+    <div class="pitch" id="uNote"></div>
+    <button class="lbtn red hidden" id="uGo">開始修練</button>
+    <div id="uGames"></div>
+    <div id="uPlacedGames"></div>
+    <p class="msg" id="uMsg"></p>
+  </div>
+</section>
+
+<!-- 學員開通 -->
+<div id="mem" class="scrim hidden">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="k">內門弟子</div>
+    <h3>學員開通</h3>
+    <div id="memStep1"><p class="msg">請輸入官網購課或團班報名時使用的信箱，系統會寄一組驗證碼給你。</p><label class="field2"><input id="memEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com"></label><button class="lbtn red" id="memSend">寄送驗證碼</button></div>
+    <div id="memStep2" class="hidden"><label class="field2"><input id="memCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 位數驗證碼"></label><button class="lbtn red" id="memVerify">確認開通</button><button class="ghost" id="memResend">重新輸入信箱</button></div>
+    <div id="memDone" class="hidden"><p class="okmsg">開通成功！你已是內門弟子。</p><p class="msg">已開通：<b id="memTiers"></b></p><button class="lbtn red" id="memOk" style="margin-top:12px">去看專屬卷軸</button></div>
+    <p class="msg" id="memMsg"></p>
+    <button class="ghost" id="memClose">關閉</button>
+  </div>
+</div>
+
+<!-- 招式抽屜 -->
+<div id="sheet" class="scrim hidden">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="k" id="shNo">第一式</div>
+    <h3 id="shName">抱元守一</h3>
+    <div class="specs" id="shSpecs"></div>
+    <div class="pitch" id="shPitch"></div>
+    <button class="lbtn red" id="shGo">開始修練</button>
+    <p class="msg" id="shMsg"></p>
+    <button class="ghost" id="shClose">稍後再練</button>
+  </div>
+</div>
+
+<div id="rsheet" class="scrim hidden">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="k" id="rsNo">Lv1</div>
+    <h3 id="rsName">木人樁</h3>
+    <div class="rsnote" id="rsNote"></div>
+    <div class="rspat" id="rsPat"></div>
+    <div class="rsleg"><span><i class="d"></i>短斷</span><span><i class="b"></i>長斷</span><span><i class="d g"></i>師兄示範</span><span>休＝休止</span></div>
+    <p class="rsp"><span id="rsPlay"></span><br><b id="rsTip"></b></p>
+    <p class="msg" style="margin:0 0 10px">速度 <b id="rsBpm"></b>　·　手機放譜架上、離喇叭口約一公尺</p>
+    <p class="msg" style="margin:-4px 0 10px">🎧 建議戴耳機：背景音樂不會被麥克風收進去，判定更準。</p>
+    <button class="ghost" id="rsBgm" style="margin:0 0 10px;min-height:40px">背景音樂：開</button>
+    <button class="lbtn red" id="rsGo">開始挑戰</button>
+    <p class="msg" id="rsMsg"></p>
+    <button class="ghost" id="rsClose">稍後再練</button>
+  </div>
+</div>
+
+<section id="v-score" class="hidden">
+  <canvas id="scoreCv"></canvas>
+  <div class="rhud"><div><b>動態譜練習</b><span>測試中・管理員限定</span></div><button id="scQuit">收功</button></div>
+  <div class="scpanel" id="scPanel"><div class="card"><h4>動態譜練習（測試）</h4><p class="msg" id="scInfo"></p>
+    <button class="ghost" id="scDemo">▶ 聽示範</button><button class="lbtn red" id="scGo">開始挑戰</button><p class="msg err" id="scMsg"></p></div></div>
+  <div class="scpanel hidden" id="scRes"><div class="card"><h4>練習結果</h4><div class="scpct" id="scResPct"></div><p class="msg" id="scResTxt"></p>
+    <button class="lbtn red" id="scAgain">再練一次</button><button class="ghost" id="scClose">回練功坊</button></div></div>
+</section>
+<section id="v-bar" class="hidden">
+  <canvas id="barCv"></canvas>
+  <div class="rhud"><div><b id="bhT"></b><span id="bhS"></span></div><button id="bhQuit">收功</button></div>
+</section>
+<section id="v-rhythm" class="hidden">
+  <canvas id="rhyCv"></canvas>
+  <div class="rhud"><div><b id="rhLv">Lv1</b><span id="rhSub"></span></div><button id="rhQuit">收功</button></div>
+  <div class="rcue hidden" id="rhCue">一</div>
+</section>
+<!-- 修練 -->
+<section id="v-game" class="hidden">
+  <canvas id="gameCv"></canvas>
+  <div class="vign"></div>
+  <div class="hud">
+    <div class="hp" id="hpBox"><small>真氣<b id="hpNum">100</b></small><div><i id="hp"></i></div></div>
+    <div class="t" id="hudT">0.0 / 8 秒</div>
+    <div class="c" id="hudC">—</div>
+    <button id="quit">收功</button>
+  </div>
+  <div class="count hidden" id="cnt">1</div>
+  <div class="banner" id="banner"><b id="bnTitle">運氣準備</b><span id="bnSub"></span><span class="live" id="bnLive">等待收音…</span></div>
+  <!-- 進入遊戲後先選音高（每次重新挑戰都會回到這裡） -->
+  <div class="scrim hidden" id="gPick" style="position:absolute">
+    <div class="sheet qi" role="dialog" aria-modal="true" aria-labelledby="gpT">
+      <p class="qi-teacher">歡歡老師</p><h2 class="qi-type" id="gpK"></h2>
+      <div class="qi-lv"><span class="qi-dot" id="gpNo"></span><b id="gpT"></b><small id="gpBest"></small></div>
+      <section class="qi-brief"><h3>挑戰須知</h3>
+        <p class="qi-q">・請先吹長音測試麥克風</p>
+        <div id="jmInline"></div>
+        <div id="gpPitch"></div>
+        <p class="qi-q">・本關卡通過標準</p>
+        <div class="qi-pass"><div id="gpS1"></div><div id="gpS2"></div><button type="button" class="qi-go" id="gpGo">開始<br>挑戰</button></div>
+        <p class="qi-sub" id="gpPass"></p>
+        <p class="msg" id="gpMsg" role="status"></p>
+      </section>
+      <button class="ghost" id="gpBack">回秘笈</button>
+    </div>
+  </div>
+</section>
+
+<div id="xul" class="hidden" role="dialog" aria-modal="true" aria-labelledby="xulT">
+ <div class="ul-card"><div class="rod"></div><div class="ul-paper"><div class="in">
+  <button class="xx" id="xulX" aria-label="關閉">×</button>
+  <div class="sky" aria-hidden="true"><div class="sun"></div><img alt="" id="xulImg"></div>
+  <div class="xk" id="xulK"></div>
+  <h2 id="xulT" tabindex="-1">恭喜解鎖聖誕卷軸！</h2>
+  <div class="prize"><b id="xulP"></b><span id="xulS"></span></div>
+  <p class="xmsg">分享給朋友，邀他們一起來挑戰！</p>
+  <div class="xrow"><button class="xb fb" id="xulFb">分享到臉書</button><button class="xb line" id="xulLine">傳給 LINE 好友</button></div>
+  <button class="xb red" id="xulGo"></button>
+ </div></div><div class="rod"></div></div>
+</div>
+<div id="v-result" class="hidden">
+  <div class="rc">
+    <div class="stamp" id="rStamp">過關</div>
+    <h3 id="rTitle">功成！</h3>
+    <div class="stars" id="rStars"></div>
+    <div class="big" id="rPct">0%</div>
+    <p id="rPctLab">真氣維持在航道內的比例</p>
+    <p id="rDetail"></p>
+    <div class="gain" id="rGain"></div>
+    <div class="unlock hidden" id="rUnlock"></div>
+    <div class="promo2 hidden" id="rPromo"><p id="rPromoTxt"></p><button class="lbtn gold" id="rPromoBtn" style="font-size:15px;letter-spacing:0;width:100%">購買課程</button></div>
+    <div class="row3" id="rRow"><button class="lbtn" style="background:var(--paper2)" id="rBack">回秘笈</button><button class="lbtn dark" id="rAgain">再練一次</button><button class="lbtn red" id="rNext">下一式</button></div>
+  </div>
+  <div class="rshare hidden" id="rShare"></div>
+</div>
+
+<!-- 當日修練紀錄 -->
+<div id="day" class="scrim hidden">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="k">修練紀錄</div>
+    <h3 id="dayTitle"></h3>
+    <div id="daySum"></div>
+    <div id="dayList"></div>
+    <button class="ghost" id="dayClose">關閉</button>
+  </div>
+</div>
+
+<!-- 更多課程 -->
+<div id="tipDlg" class="scrim hidden">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tipH">
+    <h3 id="tipH">小提醒💡</h3><div class="nwbody" id="tipBody"></div>
+    <button class="lbtn red" id="tipOk">知道了</button>
+  </div>
+</div>
+<div id="newsDlg" class="scrim hidden">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="nwT">
+    <div id="nwView"><div class="k" id="nwDate"></div><h3 id="nwT"></h3><div class="nwbody" id="nwBody"></div></div>
+    <div id="nwEdit" class="hidden"><div class="k">最新消息・管理員編輯</div>
+      <label class="field"><span>標題</span><input id="nwTitle" maxlength="60" placeholder="例如：聖誕卷軸 12/12 解封！"></label>
+      <label class="field"><span>內容</span><textarea id="nwText" rows="8" placeholder="點開標題後看到的內容，可換行"></textarea></label>
+      <label class="nwchk"><input type="checkbox" id="nwShow" checked> 公開給學員看</label>
+      <button class="lbtn red" id="nwSave">儲存</button><button class="ghost hidden" id="nwDel">刪除這則</button>
+      <p class="msg err" id="nwMsg"></p></div>
+    <button class="ghost" id="nwClose">關閉</button>
+  </div>
+</div>
+<div id="xIntro" class="hidden" role="dialog" aria-label="聖誕卷軸開場動畫"><video id="xIntroV" playsinline preload="none"></video><button id="xIntroSkip">點一下略過</button></div>
+<div id="xrDlg" class="scrim hidden">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="xrH">
+    <div class="k">聖誕卷軸・<span id="xrSub">簡易版</span></div><h3 id="xrH">雪鈴節奏大師</h3>
+    <p class="msg">Jingle Bells 主歌＋副歌（譜上 B 段第 19 小節 → A 段第 11–18 小節）。關卡一拍手接禮物、關卡二跟著導音吹（飛雪橇）、關卡三整段挑戰音準。過關（60%）就能挑戰下一關。</p>
+    <div id="xrList" style="margin-top:12px"></div>
+    <div id="xrInfoBox" class="card hidden" style="margin:6px 0 12px;padding:14px"><p class="msg" id="xrInfo" style="margin:0 0 12px"></p><button class="lbtn red" id="xrGo">開始挑戰</button><button class="ghost" id="xrBack">換一關</button></div>
+    <p class="msg" style="font-size:13px">活動期間的成績存在這支手機。</p>
+    <button class="ghost" id="xrClose">關閉</button>
+  </div>
+</div>
+<div id="scrollsDlg" class="scrim hidden">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="k">我的卷軸</div><h3>已獲得卷軸</h3>
+    <div id="scrollsList" style="margin-top:12px"></div>
+    <button class="ghost" id="scrollsClose">關閉</button>
+  </div>
+</div>
+<div id="payDlg" class="scrim hidden">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="payT">
+    <div class="k">開通付款</div><h3 id="payT">開通課程</h3>
+    <div class="libseg" id="payPick"></div>
+    <div class="paym" id="payMeth"></div>
+    <div id="payBody"></div>
+    <button class="ghost" id="payClose">關閉</button>
+  </div>
+</div>
+<div id="rulesDlg" class="scrim hidden">
+  <div class="sheet rules" role="dialog" aria-modal="true" aria-labelledby="rlT">
+    <div class="k">薩克救星練功坊</div><h3 id="rlT">積分規則</h3>
+    <div id="rlBody"></div>
+    <button class="ghost" id="rlClose" style="margin-top:14px">關閉</button>
+  </div>
+</div>
+<div id="sealDlg" class="scrim hidden">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="slT">
+    <div class="k">掌門印章</div><h3 id="slT">恭喜！積分已滿 5,000</h3>
+    <div id="slBody"></div>
+  </div>
+</div>
+<div id="buyDlg" class="scrim hidden">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="buyT">
+    <div class="k">單曲開通</div><h3 id="buyT">確認開通單曲</h3>
+    <div id="buyBody"></div>
+  </div>
+</div>
+<div id="more" class="scrim hidden">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="k">拜師學藝</div>
+    <h3>報名薩克斯風課程</h3>
+    <p class="msg" style="margin-bottom:14px">跟著歡歡老師，找到最適合你的學習方式。</p>
+    <div id="moreList"></div>
+    <button class="ghost" id="moreClose">關閉</button>
+  </div>
+</div>
+
+<!-- 歌庫：非會員彈窗 -->
+<div id="sgLock" class="scrim hidden">
+  <div class="sheet" role="dialog" aria-modal="true" style="text-align:center">
+    <div class="k" style="color:var(--gold)" id="lkK">藏經閣・學員限定</div>
+    <h3 class="serif" style="font-size:22px;margin:8px 0" id="lkH">學員歌庫只開放給終身會員</h3>
+    <p style="color:var(--muted);margin:0 0 18px" id="lkP">歌譜、伴奏、技巧教學課程影片，一次收齊。</p>
+    <button class="lbtn red" id="sgLkMore">加入終身會員</button>
+    <button class="ghost" id="lkClose">關閉</button>
+  </div>
+</div>
+
+<!-- 樂譜檢視 -->
+<div id="pdfv" class="hidden">
+  <div class="pbar"><button id="pdfClose" aria-label="關閉">‹</button><b id="pdfTitle"></b><button id="pdfDl" class="hidden">下載</button></div>
+  <div id="pdfPages"></div>
+</div>
+
+<div id="bkDlg" class="scrim hidden"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bkT">
+  <div class="k">預約個別課</div><h3 id="bkT">確認預約時段</h3>
+  <p class="bkwhen" id="bkWhen"></p>
+  <p class="msg">送出後老師會收到通知，<b>老師確認後才算預約成功</b>。最晚上課前 6 小時可以自己取消。</p>
+  <p class="msg err" id="bkMsg" role="status"></p>
+  <button class="lbtn red" id="bkGo">送出預約</button>
+  <button class="ghost" id="bkLine">也傳 LINE 訊息給老師</button>
+  <button class="ghost" id="bkClose">再想想</button>
+</div></div>
+<div class="toast hidden" id="toast"></div>
+
+<script src="assets/core/config.js?v=m5"></script>
+<script src="assets/core/auth.js?v=m6"></script>
+<script src="assets/core/gates.js?v=m5"></script>
+<script src="assets/dojos/sax.js?v=m5"></script>
+<script src="assets/dojo.js?v=m9"></script>
+</body>
+</html>
