@@ -18,10 +18,10 @@ jobs:
           set -e
           mkdir site && cd site
           SRC=https://app.joymusic.online
-          # 首頁和它直接用到的檔案（腳本、樣式、圖片、字型）
-          # 2026-12-16：練功坊新版搬到根網址，教師管理系統用的是舊版外殼（/archive/index.html，內有 <base href="/">），所以改抓它當 b2b 的首頁
-          wget -q -p -nH -e robots=off "$SRC/archive/index.html" || true
-          mv archive/index.html index.html && rmdir archive
+          # 2026-12-16：b2b 用的是舊版外殼（shell/index.html，內有 <base href="/">），放在本 repo，不再依賴練功坊正式站的 /archive/（舊版會下線）。
+          # 外殼用到的檔案（腳本、樣式、圖片）依外殼內容從正式站抓。
+          cp ../shell/index.html index.html
+          grep -o '\(src\|href\)="[^"#:]*"' index.html | sed 's/^[a-z]*="//; s/"$//' | grep -v '^/$' | sed 's/?.*//' | sort -u | while read -r f; do mkdir -p "$(dirname "$f")"; curl -fsSL "$SRC/$f" -o "$f"; h=$(sha256sum "$f" | cut -c1-8); sed -i "s#$f?v=[A-Za-z0-9]*#$f?v=$h#" index.html; done   # 檔案內容一變，網址的 ?v= 跟著變，瀏覽器才不會用舊快取
           # 程式執行時才載入的檔案
           for f in assets/teacher.js assets/teacher.css assets/b2b.js; do mkdir -p "$(dirname $f)"; curl -fsSL "$SRC/$f" -o "$f"; done
           # wget 會把 ?v=版本 放進檔名，改回原本的檔名
