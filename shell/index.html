@@ -2,6 +2,10 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<script>/* 教師管理系統（b2b 網域）開頭先蓋住畫面：不然在 b2b.js 接手前會先閃出薩克救星的學生登入頁（歡歡 2026-12-16 回報） */
+(function(){var h=location.hostname,d=document.documentElement;if(!(/^b2b\./.test(h)||(/^(localhost|127\.0\.0\.1)$/.test(h)&&/[?&]b2b=1(&|$)/.test(location.search))))return;d.className+=' b2b-boot';
+var off=function(){d.classList.remove('b2b-boot');};setTimeout(off,12000);addEventListener('error',off);addEventListener('unhandledrejection',off);})();</script>
+<style>html.b2b-boot body>*{visibility:hidden!important}html.b2b-boot body{background:#f8f4ed}html.b2b-boot body::before{content:"正在確認身分…";position:fixed;inset:0;display:grid;place-items:center;color:#6b625a;font:16px "Noto Sans TC",system-ui,sans-serif;visibility:visible}</style>
 <meta name="robots" content="noindex,nofollow">   <!-- 舊版封存（歡歡 2026-12-16）：不讓搜尋引擎收錄 -->
 <base href="/">   <!-- 舊版搬到 /archive/（歡歡 2026-12-14）：圖檔、音檔、assets 都還在根目錄 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
