@@ -22,6 +22,7 @@ jobs:
           # 2026-12-16：b2b 用的是舊版外殼（shell/index.html，內有 <base href="/">），放在本 repo，不再依賴練功坊正式站的 /archive/（舊版會下線）。
           # 外殼用到的檔案（腳本、樣式、圖片）依外殼內容從正式站抓。
           cp ../shell/index.html index.html
+          cp ../shell/cover-*.jpg .   # 分享封面（og:image），只放在本 repo
           grep -o '\(src\|href\)="[^"#:]*"' index.html | sed 's/^[a-z]*="//; s/"$//' | grep -v '^/$' | sed 's/?.*//' | sort -u | while read -r f; do mkdir -p "$(dirname "$f")"; curl -fsSL "$SRC/$f" -o "$f"; h=$(sha256sum "$f" | cut -c1-8); sed -i "s#$f?v=[A-Za-z0-9]*#$f?v=$h#" index.html; done   # 檔案內容一變，網址的 ?v= 跟著變，瀏覽器才不會用舊快取
           # 程式執行時才載入的檔案
           for f in assets/teacher.js assets/teacher.css assets/b2b.js; do mkdir -p "$(dirname $f)"; curl -fsSL "$SRC/$f" -o "$f"; done
@@ -31,8 +32,14 @@ jobs:
           # wget 會把 ?v=版本 放進檔名，改回原本的檔名
           find . -name '*\?*' | while read -r f; do mv "$f" "${f%%\?*}"; done
           test -s index.html && test -s assets/dojo.js && test -s assets/b2b.js
+          # 每位公開的老師一個分享頁 /t/代號/（標題、敘述、照片用老師自己的）；讀不到資料就停在這裡，網站維持上一版
+          API=$(grep -o "https://script.google.com/macros/s/[A-Za-z0-9_-]*/exec" assets/core/config.js | head -1)
+          curl -fsSL --retry 4 --retry-delay 10 "$API?action=publicTeachers" -o ../teachers.json
+          python3 -c 'import PIL' 2>/dev/null || pip install --quiet --break-system-packages pillow==12.0.0
+          python3 ../shell/share.py . ../teachers.json
           echo b2b.joymusic.online > CNAME
-          printf 'User-agent: *\nDisallow: /\n' > robots.txt
+          # 搜尋引擎一律不收錄；只放行 LINE／FB／X 的連結預覽機器人，不然分享時抓不到封面和標題
+          printf 'User-agent: facebookexternalhit\nUser-agent: Facebot\nUser-agent: Twitterbot\nUser-agent: line-poker\nAllow: /\n\nUser-agent: *\nDisallow: /\n' > robots.txt
           find . -type f ! -name b2b-hash.txt | sort | xargs sha256sum | sha256sum | cut -c1-64 > b2b-hash.txt
           echo "files: $(find . -type f | wc -l)  hash: $(cat b2b-hash.txt)"
       - name: 內容有沒有變
